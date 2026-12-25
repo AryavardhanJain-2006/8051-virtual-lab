@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8051 Port Programming · Digital I/O Interfacing</title>
+<link rel="stylesheet" href="style.css">
+<script src="script.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand-icon" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div class="brand"><div>Embedded Systems Virtual Laboratory</div><small>Microcontroller &amp; digital interfacing</small></div>
+    <button id="resetAll" class="button header-reset" title="Reset to the initial experiment">↺ <span>Reset experiment</span></button>
+  </div>
+</header>
+<main class="lab">
+  <div class="breadcrumb">8051 Microcontroller <span>›</span> Digital I/O Interfacing</div>
+  <section class="title-line">
+    <div>
+      <h1>8051 Port Programming for Digital I/O Interfacing</h1>
+      <p>Connect a push button and an LED to the 8051, select a program, and observe the digital input and output.</p>
+    </div>
+    <span class="lab-type">Interactive experiment</span>
+  </section>
+  <ol class="steps" aria-label="Experiment progress">
+    <li class="active" id="step1"><span>1</span><div><strong>Configure</strong><small>Choose pins and program</small></div></li>
+    <li id="step2"><span>2</span><div><strong>Connect</strong><small>Complete both signal wires</small></div></li>
+    <li id="step3"><span>3</span><div><strong>Verify</strong><small>Check the connections</small></div></li>
+    <li id="step4"><span>4</span><div><strong>Observe</strong><small>Run and test the circuit</small></div></li>
+  </ol>
+
+  <div class="workspace">
+    <section class="panel circuit-panel" aria-labelledby="circuitTitle">
+      <div class="panel-heading">
+        <div><h2 id="circuitTitle">Circuit workspace</h2><p>Select two terminals to connect them.</p></div>
+        <label class="hint-control"><input type="checkbox" id="showHints" checked><span class="switch-toggle"></span> Wire guide</label>
+      </div>
+      <div class="instruction" id="instruction" role="status" aria-live="polite">
+        <span class="info-symbol">i</span><span id="instructionText">Click the switch terminal, then click the highlighted input pin.</span>
+      </div>
+      <div class="board-scroll" tabindex="0" aria-label="Scrollable interactive circuit board">
+        <div class="board" id="board">
+          <canvas id="wires" aria-hidden="true"></canvas>
+          <div class="board-top"><span class="power-dot"></span> 5 V supply available <span class="divider-dot">·</span> AT89S52 / 8051</div>
+          <div class="board-note" id="boardNote">Clock, reset, power and ground preconnected</div>
+          <div class="chip" aria-hidden="true">
+            <div class="chip-notch"></div><div class="chip-index"></div>
+            <div class="chip-brand">ATMEL</div>
+            <div class="chip-name">AT89S52</div>
+            <div class="chip-spec">8051 · DIP-40</div>
+            <div class="chip-frequency">12 MHz</div>
+          </div>
+          <div id="pins" class="pins"></div>
+          <div class="component input-component">
+            <div class="component-label"><span class="component-symbol input-symbol"></span> PUSH BUTTON</div>
+            <button type="button" class="terminal component-terminal" data-endpoint="switch" id="switchTerminal" aria-label="Switch signal terminal" title="Connect switch signal to the input pin"><span></span></button>
+            <div class="lead switch-lead"></div>
+            <button class="physical-switch" type="button" id="pushButton" aria-label="Press and hold the push button" aria-pressed="false" disabled>
+              <span class="switch-screw tl"></span><span class="switch-screw tr"></span><span class="switch-screw bl"></span><span class="switch-screw br"></span>
+              <span class="switch-cap"></span>
+            </button>
+            <div class="lead ground-lead"></div>
+            <div class="ground-symbol"><span></span><span></span><span></span></div>
+            <span class="component-caption" id="switchCaption">Released</span>
+            <span class="component-sub">Active LOW · to GND</span>
+          </div>
+          <div class="component output-component">
+            <div class="component-label"><span class="component-symbol output-symbol"></span> RED LED</div>
+            <div class="vcc-label">+5 V</div>
+            <div class="lead resistor-lead"></div>
+            <div class="resistor" title="330 ohm current-limiting resistor"><i></i><i></i><i></i><i></i></div>
+            <div class="resistor-value">330 Ω</div>
+            <div class="lead led-lead"></div>
+            <div class="led-body" id="ledBody" role="img" aria-label="LED off"><span class="led-glass"></span><span class="led-rim"></span></div>
+            <div class="lead cathode-lead"></div>
+            <button type="button" class="terminal component-terminal" data-endpoint="led" id="ledTerminal" aria-label="LED cathode terminal" title="Connect LED cathode to the output pin"><span></span></button>
+            <span class="component-caption" id="ledCaption">OFF</span>
+            <span class="component-sub">Active LOW · current sink</span>
+          </div>
+          <div class="board-bottom"><span id="p0Board" hidden>10 kΩ external pull-up(s) applied to selected P0 pin(s)</span></div>
+        </div>
+      </div>
+      <div class="legend"><span><i class="line input-line"></i> Switch signal</span><span><i class="line output-line"></i> LED signal</span><span><i class="line dashed"></i> Suggested path</span><span><i class="line error-line"></i> Incorrect wire</span></div>
+      <div class="circuit-actions">
+        <div class="connection-count"><span id="countDot" class="count-dot"></span><strong id="wireCount">0 / 2</strong> correct connections</div>
+        <div class="action-group">
+          <button class="button subtle" id="undoWire" disabled>↶ Undo</button>
+          <button class="button subtle" id="clearWires" disabled>Clear wires</button>
+          <button class="button primary" id="checkWires">Check connections</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="right-column">
+      <section class="panel config-panel">
+        <div class="panel-heading"><div><h2>Experiment configuration</h2><p>Choose the digital input and output.</p></div></div>
+        <div class="config-content">
+          <label for="programSelect">Select program</label>
+          <select id="programSelect">
+            <option value="follow">Program A — LED ON when pressed</option>
+            <option value="inverse">Program B — LED ON when released</option>
+            <option value="toggle">Program C — Toggle LED on each press</option>
+          </select>
+          <p class="program-desc" id="programDesc"></p>
+          <div class="pin-select-row">
+            <div><label class="input-label" for="inputPin"><span></span> Switch input</label><select id="inputPin"></select></div>
+            <div><label class="output-label" for="outputPin"><span></span> LED output</label><select id="outputPin"></select></div>
+          </div>
+          <div class="pullup-note" id="pullupNote"><strong>Internal pull-up</strong><span>Pressing the switch connects the input to GND (logic 0).</span></div>
+        </div>
+      </section>
+      <section class="panel code-panel">
+        <div class="panel-heading"><div><h2>8051 program</h2><p>Code updates when you select pins or a program.</p></div><button class="button small subtle" id="copyCode">Copy</button></div>
+        <div class="editor">
+          <div class="editor-top"><span class="file-dot"></span> main.c <span>Embedded C</span></div>
+          <pre id="codeDisplay" tabindex="0" aria-label="Generated Embedded C program"><code></code></pre>
+        </div>
+        <div class="execution">
+          <div><span class="run-indicator" id="runIndicator"></span><strong id="runStatus">Not running</strong></div>
+          <button id="runBtn" class="button run-button" disabled><span aria-hidden="true">▶</span> Run simulation</button>
+          <button id="stopBtn" class="button stop-button" disabled><span aria-hidden="true">■</span> Stop</button>
+        </div>
+        <div class="execution-note" id="executionNote">Check connections to enable execution.</div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="observations">
+    <section class="panel waveform-panel">
+      <div class="panel-heading">
+        <div><h2>Digital signal observation</h2><p>Live timing of the switch input and LED output pin.</p></div>
+        <div class="wave-actions"><span id="sampleStatus" class="state-tag">Waiting</span><button class="button small subtle" id="clearTrace">Clear trace</button></div>
+      </div>
+      <div class="wave-wrapper"><canvas id="scope" aria-label="Timing graph showing input and output logic signals"></canvas></div>
+      <div class="wave-legend">
+        <span><i class="line input-line"></i> <strong id="inputSignalLabel">P3.2</strong> input: <b id="inputLogic">1</b></span>
+        <span><i class="line output-line"></i> <strong id="outputSignalLabel">P1.0</strong> output: <b id="outputLogic">1</b></span>
+        <span class="scope-units">Time (seconds) · 8 s window</span>
+      </div>
+    </section>
+    <section class="panel register-panel">
+      <div class="panel-heading"><div><h2>Live port monitor</h2><p>Pin logic levels and latch values.</p></div></div>
+      <div class="register-table-wrap">
+        <table class="register-table">
+          <thead><tr><th>Port</th><th><span class="bit-heading"><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span></span></th><th>Latch</th></tr></thead>
+          <tbody id="registers"></tbody>
+        </table>
+      </div>
+      <div class="register-foot"><span><i class="bit mini high">1</i> HIGH</span><span><i class="bit mini low">0</i> LOW</span><span><i class="bit mini floating">Z</i> High impedance</span></div>
+    </section>
+  </div>
+  <details class="help">
+    <summary>How to perform this experiment</summary>
+    <ol><li>Select a program and different input and output pins.</li><li>Click the switch signal terminal and then the selected input pin. Repeat for the LED cathode terminal and output pin. The same connections can be made in the opposite direction.</li><li>Click Check connections. If a connection is incorrect, correct it or undo it.</li><li>Click Run simulation. Press and hold the virtual push button. Release it and observe the LED, timing graph and port monitor.</li></ol>
+    <p>In this circuit, pressing the button pulls the input LOW, and driving the LED pin LOW sinks current and lights the LED. Port 0 uses external 10 kΩ pull-ups when selected; the other ports have internal pull-ups. The fixed support circuit is abstracted, not a full electrical schematic.</p>
+    <p>This is an idealized digital behaviour simulator for the selected Embedded C templates. It does not compile arbitrary C code or model analog voltages, current, contact bounce or instruction-level clock timing.</p>
+  </details>
+</main>
+<footer class="footer">8051 Digital I/O Interfacing · Educational simulation</footer>
+</body>
+</html>
